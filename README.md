@@ -12,6 +12,8 @@ Powered by **Xiaomi MiMo** · Built with **Hermes Agent** patterns
 [![Multi-Agent](https://img.shields.io/badge/Architecture-Multi--Agent-purple)]()
 [![UMKM](https://img.shields.io/badge/Built%20for-UMKM%20Indonesia-red)]()
 
+🌐 **Live demo:** [teguh407.github.io/warungbrain](https://teguh407.github.io/warungbrain/)
+
 </div>
 
 ---
