@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WarungBrain — AI Assistant untuk UMKM Indonesia</title>
+<meta name="description" content="Riset kompetitor, strategi harga, konten siap-post, balasan WA — semua dari satu pertanyaan. Powered by Xiaomi MiMo." />
+<meta property="og:title" content="WarungBrain" />
+<meta property="og:description" content="4 AI agent yang bantu UMKM Indonesia jualan online — Tokopedia, Shopee, WhatsApp." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏪%3C/text%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface-2: #1a1a26;
+    --border: #262633;
+    --text: #f5f5f7;
+    --muted: #8b8b9a;
+    --accent: #ff6900;
+    --accent-2: #ff8c42;
+    --green: #4ade80;
+    --red: #ef4444;
+    --gold: #fbbf24;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: -250px; left: -150px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(239,68,68,0.12), transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    bottom: -300px; right: -300px;
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(255,105,0,0.15), transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  main, nav { position: relative; z-index: 1; }
+
+  nav {
+    position: sticky;
+    top: 0;
+    backdrop-filter: blur(20px);
+    background: rgba(10,10,15,0.7);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+  }
+  .logo { font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .nav-links { display: flex; gap: 24px; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+
+  .hero {
+    padding: 120px 32px 60px;
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: #fca5a5;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 32px;
+  }
+  .hero h1 {
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero .lead {
+    font-size: clamp(16px, 2vw, 20px);
+    color: var(--muted);
+    max-width: 720px;
+    margin: 0 auto 40px;
+  }
+  .cta-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 14px 28px;
+    border-radius: 100px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--red), var(--accent));
+    color: white;
+    box-shadow: 0 4px 20px rgba(239,68,68,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(239,68,68,0.5); }
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--surface-2); transform: translateY(-2px); }
+
+  /* Pain → Solution comparison */
+  .pain-vs-solution {
+    max-width: 1100px;
+    margin: 40px auto 0;
+    padding: 60px 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .pain, .solution {
+    border-radius: 16px;
+    padding: 28px;
+    border: 1px solid var(--border);
+  }
+  .pain { background: rgba(239,68,68,0.05); }
+  .solution { background: rgba(74,222,128,0.05); }
+  .pain h3, .solution h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px; }
+  .pain h3 { color: #fca5a5; }
+  .solution h3 { color: var(--green); }
+  .pain ul, .solution ul { list-style: none; }
+  .pain li, .solution li { padding: 8px 0; font-size: 15px; }
+  .pain li::before { content: "❌  "; }
+  .solution li::before { content: "✅  "; }
+
+  section { padding: 80px 32px; max-width: 1200px; margin: 0 auto; }
+  h2 {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 17px;
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 60px;
+  }
+
+  .agents {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .agent-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: transform 0.2s, border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .agent-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    opacity: 0.6;
+  }
+  .agent-card:hover { transform: translateY(-4px); border-color: rgba(255,105,0,0.5); }
+  .agent-num {
+    font-size: 11px;
+    color: var(--accent-2);
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    margin-bottom: 8px;
+  }
+  .agent-card h3 { font-size: 18px; margin-bottom: 6px; }
+  .agent-card .role { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+  .agent-card .deliv { font-size: 13px; color: var(--text); }
+  .agent-card .deliv::before { content: "→ "; color: var(--accent); }
+
+  /* Output mock */
+  .output-mock {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+  }
+  .mock-block h4 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .price-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .price-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .price-row .label { color: var(--muted); }
+  .price-row .value { font-weight: 600; color: var(--accent-2); }
+  .quote {
+    font-size: 13.5px;
+    line-height: 1.6;
+    background: var(--surface-2);
+    padding: 12px 14px;
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .code {
+    background: #06060a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    font-family: "JetBrains Mono", "Fira Code", monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: #d4d4d4;
+  }
+  .code .green { color: var(--green); }
+  .code .orange { color: var(--accent-2); }
+  .code .muted { color: var(--muted); }
+
+  .final-cta {
+    text-align: center;
+    background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(255,105,0,0.1));
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 80px 32px;
+  }
+
+  footer {
+    padding: 40px 32px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent-2); text-decoration: none; }
+
+  @media (max-width: 720px) {
+    .nav-links { display: none; }
+    section { padding: 50px 20px; }
+    .pain-vs-solution { grid-template-columns: 1fr; padding: 40px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🏪 WarungBrain</div>
+  <div class="nav-links">
+    <a href="#agents">Agents</a>
+    <a href="#output">Output</a>
+    <a href="#quickstart">Quickstart</a>
+    <a href="https://github.com/teguh407/warungbrain" target="_blank">GitHub →</a>
+  </div>
+</nav>
+
+<main>
+
+<section class="hero">
+  <div class="badge">🇮🇩 Built for UMKM Indonesia</div>
+  <h1>4 AI agent.<br/>Buat lo jualan online.</h1>
+  <p class="lead">UMKM jualan online ngerangkap 5 peran sekaligus — riset, harga, konten, CS, ongkir. WarungBrain ngambil 4 di antaranya jadi AI agent yang saling ngomong. Lo input nama produk, dia kasih bundle siap-jual dalam 30 detik.</p>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="https://github.com/teguh407/warungbrain" target="_blank">⭐ Star di GitHub</a>
+    <a class="btn btn-ghost" href="#quickstart">Lihat Quickstart</a>
+  </div>
+</section>
+
+<div class="pain-vs-solution">
+  <div class="pain">
+    <h3>Tanpa WarungBrain</h3>
+    <ul>
+      <li>Buka 30 tab Tokopedia + Shopee, copy harga manual</li>
+      <li>Tebak-tebakan margin pakai feeling</li>
+      <li>Caption seadanya, kalah viral sama kompetitor</li>
+      <li>Bales WA telat 4 jam, customer kabur</li>
+      <li>Lembur tiap malem buat ngurusin operasional</li>
+    </ul>
+  </div>
+  <div class="solution">
+    <h3>Dengan WarungBrain</h3>
+    <ul>
+      <li>1 perintah, 18 listing kompetitor terkumpul</li>
+      <li>3 tier harga + margin calc otomatis</li>
+      <li>5 caption IG + 5 TikTok siap-post</li>
+      <li>8 reply WA template tinggal copy-paste</li>
+      <li>Fokus ke produk, sisanya AI yang handle</li>
+    </ul>
+  </div>
+</div>
+
+<section id="agents">
+  <h2>4 agent, 4 peran</h2>
+  <p class="subtitle">Tiap agent stateless dan punya satu tanggung jawab. CompetitorScout fan-out hasilnya ke 3 agent reasoning lain in parallel.</p>
+
+  <div class="agents">
+    <div class="agent-card">
+      <div class="agent-num">AGENT 01</div>
+      <h3>🕵️ CompetitorScout</h3>
+      <div class="role">Riset pasar real-time</div>
+      <div class="deliv">Pull harga, rating, dan listing dari Tokopedia + Shopee per produk.</div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-num">AGENT 02</div>
+      <h3>💰 PricingStrategist</h3>
+      <div class="role">Strategi 3-tier</div>
+      <div class="deliv">Rekomendasi harga agresif / balance / premium plus margin & rationale.</div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-num">AGENT 03</div>
+      <h3>✍️ ContentCreator</h3>
+      <div class="role">Konten siap-post</div>
+      <div class="deliv">5 caption IG + 5 caption TikTok + deskripsi produk SEO-friendly.</div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-num">AGENT 04</div>
+      <h3>💬 CSAutoReply</h3>
+      <div class="role">Balasan WhatsApp</div>
+      <div class="deliv">8 reply template — tanya harga, stok, ongkir, nego, complain, refund, promo, follow-up.</div>
+    </div>
+  </div>
+</section>
+
+<section id="output">
+  <h2>Output dalam 30 detik</h2>
+  <p class="subtitle">Satu run = bundle JSON lengkap, siap pakai di marketplace dan WhatsApp lo.</p>
+
+  <div class="output-mock">
+    <div class="mock-block">
+      <h4>Market Summary</h4>
+      <div class="price-grid">
+        <div class="price-row"><span class="label">Kompetitor</span><span class="value">18 listing</span></div>
+        <div class="price-row"><span class="label">Median</span><span class="value">Rp 45.000</span></div>
+        <div class="price-row"><span class="label">Min</span><span class="value">Rp 28.000</span></div>
+        <div class="price-row"><span class="label">Max</span><span class="value">Rp 89.000</span></div>
+        <div class="price-row"><span class="label">Avg Rating</span><span class="value">⭐ 4.7</span></div>
+      </div>
+    </div>
+
+    <div class="mock-block">
+      <h4>Pricing Plan</h4>
+      <div class="price-grid">
+        <div class="price-row"><span class="label">Agresif (18%)</span><span class="value">Rp 39.000</span></div>
+        <div class="price-row"><span class="label">Balance (35%)</span><span class="value">Rp 49.000</span></div>
+        <div class="price-row"><span class="label">Premium (55%)</span><span class="value">Rp 69.000</span></div>
+      </div>
+    </div>
+
+    <div class="mock-block">
+      <h4>Konten Siap-Post</h4>
+      <div class="quote">Cotton combed 30s yang bikin OOTD lo glow up tiap hari ✨ Rp 49rb aja, real pict! 🛒</div>
+      <div class="quote">Halo Kak! Untuk kaos polos cotton combed 30s, harga Rp 49.000, masih ready ya. Mau pesen warna apa? 😊</div>
+    </div>
+  </div>
+</section>
+
+<section id="quickstart">
+  <h2>Quickstart</h2>
+  <p class="subtitle">Tiga command. Satu produk. Bundle siap dipakai.</p>
+
+  <div class="code">
+<span class="muted"># Clone &amp; install</span>
+<span class="green">git</span> clone https://github.com/teguh407/warungbrain.git
+<span class="green">cd</span> warungbrain
+<span class="green">pip</span> install -r requirements.txt
+
+<span class="muted"># Set MiMo API key</span>
+<span class="green">cp</span> .env.example .env
+<span class="muted"># MIMO_API_KEY=sk-... ← paste dari platform.xiaomimimo.com</span>
+
+<span class="muted"># Run</span>
+<span class="green">python</span> -m src.main <span class="orange">"kaos polos cotton combed 30s"</span>
+
+🏪 <span class="orange">WarungBrain</span>  ·  kaos polos cotton combed 30s
+
+<span class="muted">[1/4]</span> 🕵️  Riset kompetitor ............ <span class="green">✓ 18 listing</span>
+<span class="muted">[2/4]</span> 💰 Hitung strategi harga ......... <span class="green">✓ 3 tier</span>
+<span class="muted">[3/4]</span> ✍️  Bikin konten ................. <span class="green">✓ 10 caption</span>
+<span class="muted">[4/4]</span> 💬 Generate balasan CS ........... <span class="green">✓ 8 reply</span>
+
+📦 Bundle siap → <span class="orange">out/bundle-20260518-1432.json</span>
+  </div>
+</section>
+
+<section>
+  <div class="final-cta">
+    <h2>Buat UMKM yang serius scaling</h2>
+    <p class="subtitle">Open source, MIT licensed, ready buat lo extend. Tambahin ongkir kalkulator, WhatsApp bot, atau auto-post scheduler.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/teguh407/warungbrain" target="_blank">View on GitHub →</a>
+      <a class="btn btn-ghost" href="https://platform.xiaomimimo.com" target="_blank">Get a MiMo key</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Built with <a href="https://hermes-agent.nousresearch.com" target="_blank">Hermes Agent</a> · Powered by <a href="https://platform.xiaomimimo.com" target="_blank">Xiaomi MiMo</a> · Untuk UMKM Indonesia 🇮🇩 · MIT License
+</footer>
+
+</body>
+</html>
