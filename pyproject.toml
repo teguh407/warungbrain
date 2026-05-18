@@ -1,0 +1,16 @@
+[project]
+name = "warungbrain"
+version = "0.1.0"
+description = "Multi-agent AI assistant for Indonesian UMKM online sellers"
+authors = [{ name = "Teguh" }]
+license = { text = "MIT" }
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
